@@ -15,17 +15,18 @@ app.use(cors());
 app.use(router);
 
 io.on('connect', (socket) => {
-  socket.on('join', ({ name, room }, callback) => {
-    const { error, user } = addUser({ id: socket.id, name, room });
-
+    // console.log("User joined at be:", user);
+    socket.on('join', ({ fullName, roomId }, callback) => {
+    const { error, user } = addUser({ id: socket.id, fullName, roomId });
     if(error) return callback(error);
 
-    socket.join(user.room);
+    socket.join(user.roomId);
 
-    socket.emit('message', { user: 'admin', text: `${user.name}, welcome to room ${user.room}.`});
-    socket.broadcast.to(user.room).emit('message', { user: 'admin', text: `${user.name} has joined!` });
+    socket.emit('message', { user: 'admin', text: `${user.fullName}, welcome to room ${user.roomId}.`});
+    socket.broadcast.to(user.roomId).emit('message', { user: 'admin', text: `${user.fullName} has joined!` });
 
-    io.to(user.room).emit('roomData', { room: user.room, users: getUsersInRoom(user.room) });
+    io.to(user.roomId).emit('roomData', { roomId: user.roomId, users: getUsersInRoom(user.roomId) });
+
 
     callback();
   });
@@ -33,7 +34,7 @@ io.on('connect', (socket) => {
   socket.on('sendMessage', (message, callback) => {
     const user = getUser(socket.id);
 
-    io.to(user.room).emit('message', { user: user.name, text: message });
+    io.to(user.roomId).emit('message', { user: user.fullName, text: message });
 
     callback();
   });
@@ -42,10 +43,11 @@ io.on('connect', (socket) => {
     const user = removeUser(socket.id);
 
     if(user) {
-      io.to(user.room).emit('message', { user: 'Admin', text: `${user.name} has left.` });
-      io.to(user.room).emit('roomData', { room: user.room, users: getUsersInRoom(user.room)});
+      io.to(user.roomId).emit('message', { user: 'Admin', text: `${user.fullName} has left.` });
+      io.to(user.roomId).emit('roomData', { roomId: user.roomId, users: getUsersInRoom(user.roomId)});
     }
   })
+
 });
 
 server.listen(process.env.PORT || 5000, () => console.log(`Server has started.`));

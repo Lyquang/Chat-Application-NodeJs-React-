@@ -4,10 +4,10 @@ import './Message.css';
 
 import ReactEmoji from 'react-emoji';
 
-const Message = ({ message: { text, user }, name }) => {
+const Message = ({ message: { text, user }, fullName }) => {
   let isSentByCurrentUser = false;
 
-  const trimmedName = name.trim().toLowerCase();
+  const trimmedName = fullName.trim().toLowerCase();
 
   if(user === trimmedName) {
     isSentByCurrentUser = true;
